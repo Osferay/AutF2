@@ -43,7 +43,7 @@ ReduceLetterRepInGens := function( W, w )
     return v;
 end;
 
-InstallMethod( IsCyclicalyReducedWord,
+InstallMethod( IsCyclicallyReducedWord,
 	"for a associative word with inverse",
 	[ IsAssocWordWithInverse ],
 	function( u )
@@ -97,13 +97,21 @@ InstallMethod( IsSuffix,
     
 end );
 
-InstallMethod( RootFreeGroup, "for a word in a free group",
-    [ IsAssocWordWithInverse ],
-    function( v )
-        local r, n, D, d, u;
+InstallMethod( RootOfWordInF2, "for a word in a free group",
+    [ IsFreeGroup, IsAssocWordWithInverse ],
+    function( F, v )
+        local w, r, n, D, d, u;
 
         if v = v^0 then
             return [v,0];
+        fi;
+
+        if not IsCyclicallyReducedWord( v ) then
+            w := CyclicallyReducedWord( v );
+            r := RootOfWordInF2( F, w );
+            u := RepresentativeAction( F, w, v );
+
+            return [ r[1]^u, r[2] ];
         fi;
 
         r := LetterRepAssocWord( v );

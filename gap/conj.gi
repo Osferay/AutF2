@@ -193,6 +193,59 @@ WordConjugateToInverseBySigma := function( F, i, w )
 	return rec( w2 := w2, w1 := w1.w1, sym := [ w1.sym, u1.sym ], u1 := u1.w1, u := u );
 end;
 
+
+ConjugacyClassFiniteAutomorphismOfF2 := function( aut )
+	local	c, d, C, i, d1, z, w;
+
+	if Order( aut ) = infinity then
+		Error( "The automorphism has to be of finite order.");
+	fi;
+
+	if IsSpecialAutomorphismOfF2( aut ) then
+		if Order( aut ) = 2 then
+			c := AutomorphismOfF2( aut!.freeGroup, [ 1,2,3 ] )^2;
+		elif Order( aut ) = 3 then
+			c := AutomorphismOfF2( aut!.freeGroup, [ 1,2,3 ] );
+		elif Order( aut ) = 4 then 
+			c := AutomorphismOfF2( aut!.freeGroup, [ 1,1,2,3 ] );
+		fi;
+		
+		d := ConjugacySA2( aut, c );
+		return rec( rep := c, conj := d );
+		
+	fi;
+
+	C := ConjugacyGL2Z( [[0,1],[1,0]], MatrixRepresentationOfAutomorphismOfF2( aut ) );
+
+	if not IsBool( C ) then
+		c  := AutomorphismOfF2( aut!.freeGroup, [ "s" ] );
+		i  := 1;
+	else
+		C  := ConjugacyGL2Z( [[1,0],[0,-1]], MatrixRepresentationOfAutomorphismOfF2( aut ) );
+		c  := AutomorphismOfF2( aut!.freeGroup, [ "s",1,2,3 ] );
+		i  := 3;
+	fi;
+	
+	d1 := AutomorphismOfF2ByMatrix( aut!.freeGroup, C );
+	z  := d1^-1*c^-1*d1*aut;
+
+	z  := ConjugacyElementConjugacyAutomorphismOfF2( z );
+	w  := ImageByAutomorphismOfF2( d1^-1, z );
+	z  := WordEqualToInverseBySigma( aut!.freeGroup, i, w );
+	w  := ImageByAutomorphismOfF2( c, z.w1^-1 );
+
+	if z.sym <> One( aut!.freeGroup ) then
+		c := AutomorphismOfF2( aut!.freeGroup, [ "s", 1, 2, 3, -1, 3 ] );
+		i := 4;
+	fi;
+	
+	z  := ConjugacyAutomorphismOfF2( aut!.freeGroup, w );
+	d  := (z*d1)^-1;
+	
+	return rec( rep := c, conj := d, id := i );
+	
+end;
+
 SolveQuestion2Order2 := function( F, i, z )
 
 	local sigma, w, r, p, w2, v, u, z1, z2, w1, s;
@@ -207,7 +260,7 @@ SolveQuestion2Order2 := function( F, i, z )
 		Error( "i has to be 1,2 or 3.");
 	fi;
 
-	w    := RootFreeGroup( z );
+	w    := RootOfWordInF2( F, z );
 	r    := w[2];
 	w    := w[1];
 
@@ -232,7 +285,7 @@ SolveQuestion2Order2 := function( F, i, z )
 		if s = s^0 then
 			s := 0;
 		else
-			s := RootFreeGroup( s );
+			s := RootOfWordInF2( F, s );
 			s := s[2];
 		fi;
 		
@@ -309,9 +362,9 @@ SolveQuestion2 := function( a, z )
 			r := 2;
 		fi;
 	fi;
-
+	
 	if r = 1 then
-		w := RootFreeGroup( z );
+		w := RootOfWordInF2( F, z );
 		r := w[2];
 		w := w[1];
 
@@ -334,10 +387,42 @@ SolveQuestion2 := function( a, z )
 end;	
 
 InstallGlobalFunction( AreConjugateAutomorphismsOfF2, function( a, b )
-	local	b1, v, d, F, s3, B, C, i, j, a1, f, z0, h0;
+	local	b1, v, d, F, s3, B, C, i, j, a1, f, z0, h0, c,s, conj1, conj2;
+
+	if ( IsSpecialAutomorphismOfF2( a ) and not IsSpecialAutomorphismOfF2( b ) ) or ( not IsSpecialAutomorphismOfF2( a ) and IsSpecialAutomorphismOfF2( b ) ) then
+		return false;
+	fi;
+
+	if Order( a ) <> Order( b ) then
+		return false;
+	fi;
 
 	if IsSpecialAutomorphismOfF2( a ) and IsSpecialAutomorphismOfF2( b ) then
-		return ConjugacySA2( a, b );
+		c := ConjugacySA2( a, b );
+
+		if not IsBool( c ) then
+			return c;
+		else
+			s := AutomorphismOfF2( a!.freeGroup, [ "s" ] );
+			c := ConjugacySA2( a, b^s );
+			
+			if not IsBool( c ) then
+				return c;
+			else
+				return false;
+			fi;
+		fi;
+	fi;
+
+	if Order( a ) = 2 then
+		conj1 := ConjugacyClassFiniteAutomorphismOfF2( a );
+		conj2 := ConjugacyClassFiniteAutomorphismOfF2( b );
+		if conj1.rep <> conj2.rep then
+			return false;
+		else
+			return conj2.conj*conj1.conj^-1;
+		fi;
+
 	fi;
 
 	v  := ReduceToQuestion1( a, b );

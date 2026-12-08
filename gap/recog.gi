@@ -77,7 +77,7 @@ InstallMethod( AreAutomorphicEquivalent,
 			return AutomorphismOfF2( F, [] );
 		fi;
 
-		if IsCyclicalyReducedWord( u ) and IsCyclicalyReducedWord(v) then
+		if IsCyclicallyReducedWord( u ) and IsCyclicallyReducedWord(v) then
 			red1 := WhiteheadReductionAlgorithm( F, u );
 			red2 := WhiteheadReductionAlgorithm( F, v );
 
@@ -120,7 +120,12 @@ InstallMethod( AutomorphismOfF2ByImages,
     [ IsFreeGroup, IsAssocWordWithInverse, IsAssocWordWithInverse ],
 	function( F, u, v )
 
-		local	reduce, gens, ae, W, r;
+		local	endo, reduce, gens, ae, W, r;
+
+		endo := EndomorphismOfF2( F, u, v );
+		if not IsSurjectiveEndomorphismOfF2( endo ) then
+			return false;
+		fi;
 
 		reduce := function( W, aut, w )
 			local	a, img;
@@ -137,25 +142,20 @@ InstallMethod( AutomorphismOfF2ByImages,
 		gens := GeneratorsOfGroup( F );
 		ae := AreAutomorphicEquivalent( F, gens[1], u );
 
-		if IsBool( ae ) then
-			return false;
-		else
-			ae := Inverse( ae );
-			W := WhiteheadAutomorphismsOfF2( F ).all{[7,9,11,13,15,17,19]};
-			r := AutomorphismOfF2( F, [] );
-			
-			while not IsBool( r ) do
-				ae := ae*r;
-				if ImageByAutomorphismOfF2( ae, v ) = gens[2] then
-					return Inverse( ae );
-				elif ImageByAutomorphismOfF2( ae, v ) = gens[2]^-1 then
-					return Inverse( ae*W[1] );
-				fi;
-				r := reduce( W, ae, v );
-			od;
-		fi;
+		ae := Inverse( ae );
+		W := WhiteheadAutomorphismsOfF2( F ).all{[7,9,11,13,15,17,19]};
+		r := AutomorphismOfF2( F, [] );
+		
+		while not IsBool( r ) do
+			ae := ae*r;
+			if ImageByAutomorphismOfF2( ae, v ) = gens[2] then
+				return Inverse( ae );
+			elif ImageByAutomorphismOfF2( ae, v ) = gens[2]^-1 then
+				return Inverse( ae*W[1] );
+			fi;
+			r := reduce( W, ae, v );
+		od;
 
-		return false;
 end );
 
 InstallMethod( AutomorphismOfF2ByMatrix,

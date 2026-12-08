@@ -164,10 +164,11 @@ ConjugacyClassHyperbolicMatrix := function( A )
 
     if t < 0 then
         R := -1*R;
+        P := -1*P;
     fi;
 
     #Step 1
-    if R[1][1] < R[2][2] then
+    if R[1][1] < AbsInt(R[2][2]) then
         Q := [[0,1],[1,0]];
         P := P*Q;
         R := R^Q;
@@ -178,69 +179,76 @@ ConjugacyClassHyperbolicMatrix := function( A )
         P := P*Q;
         R := R^Q;
     fi;
+    
+    while R[1][1]<0 or R[2][2]< 0 or R[2][2] = R[1][1] do
 
-    if R[2][2] < 0 or R[2][2] = R[1][1] then
-        n := [ R[1][2], R[2][1] ];
-        p := PositionMinimum( List( n, AbsInt ) );
-        n := n[ p ];
-        
-        if n < 0 then 
-            Q := [[1,0],[0,-1]];
+        if R[2][2] < 0 or R[2][2] = R[1][1] then
+            n := [ R[1][2], R[2][1] ];
+            p := PositionMinimum( List( n, AbsInt ) );
+            n := n[ p ];
+            
+            if n < 0 then 
+                Q := [[1,0],[0,-1]];
+                P := P*Q;
+                R := R^Q;
+                n := -1*n;
+            fi;
+            
+            n := CeilRat( -R[2][2]/n );
+            
+            if p = 1 then
+                Q := [[1,0], [-n,1]];
+            else
+                Q := [[1,n], [0,1] ];
+            fi;
+
             P := P*Q;
             R := R^Q;
-            n := -1*n;
+            
+            if R[1][1] < R[2][2] then
+                Q := [[0,1],[1,0]];
+                P := P*Q;
+                R := R^Q;
+            fi;
         fi;
-        
-        n := CeilRat( -R[2][2]/n );
-        
-        if p = 1 then
-            Q := [[1,0], [-n,1]];
+    
+    od;
+
+    while not IsStandardHyperbolic( R ) do
+    
+        if R[1][2] = 1 and R[2][1] = -1 then
+            Q := [[1,0],[-1,1]];
+        elif R[2][1] = 1 and R[1][2] = -1 then
+            Q := [[1,1],[0,1]];
+        elif R[2][1] < R[2][2] then
+            n := -1*CeilRat( (R[2][2]-R[2][1])/R[2][1] );
+            Q := [[1,n],[0,1]];
+        elif R[1][2] < R[2][2] then
+            n := CeilRat( (R[2][2]-R[1][2])/R[1][2] );
+            Q := [[1,0],[n,1]];
+        elif R[2][2] = R[2][1] and R[1][1] <= R[1][2] then
+            Q := [[1,-1],[0,1]];
+        elif R[2][2] = R[1][2] and R[1][1] <= R[2][1] then
+            Q := [[1,0],[1,1]];
         else
-            Q := [[1,n], [0,1] ];
+            return fail;
         fi;
 
         P := P*Q;
         R := R^Q;
-
-        if R[1][1] < R[2][2] then
-            Q := [[0,1],[1,0]];
-            P := P*Q;
-            R := R^Q;
-        fi;
-    fi;
     
-    if IsStandardHyperbolic( R ) then
-        return rec( rep := R, P := P );
-    fi;
-
-    if R[1][2] = 1 and R[2][1] = -1 then
-        Q := [[1,0],[-1,1]];
-        return rec( rep := R^Q, P := P*Q );
-    elif R[2][1] = 1 and R[1][2] = -1 then
-        Q := [[1,1],[0,1]];
-        return rec( rep := R^Q, P := P*Q );
-    elif R[2][1] < R[2][2] then
-        n := -1*CeilRat( (R[2][2]-R[2][1])/R[2][1] );
-        Q := [[1,n],[0,1]];
-        return rec( rep := R^Q, P := P*Q );
-    elif R[1][2] < R[2][2] then
-        n := CeilRat( (R[2][2]-R[1][2])/R[1][2] );
-        Q := [[1,0],[n,1]];
-        return rec( rep := R^Q, P := P*Q );
-    elif R[2][2] = R[2][1] and R[1][1] <= R[1][2] then
-        Q := [[1,-1],[0,1]];
-        return rec( rep := R^Q, P := P*Q );
-    elif R[2][2] = R[1][2] and R[1][1] <= R[2][1] then
-        Q := [[1,0],[1,1]];
-        return rec( rep := R^Q, P := P*Q );
-    fi;
-
-    return fail;
+    od;
+    
+    return rec( rep := R, P := P );
 end;
 
-ContinuedFraction := function( a, b )
+ContinuedFractionMatrix := function( A )
 
-    local x, y, r, Q;
+    local a,b,d,x, y, r, Q;
+
+    a := A[1][1];
+    b := A[2][1];
+    d := DeterminantIntMat( A );
 
     if a<b then 
         Error( "a should be greater than b" );
@@ -257,6 +265,16 @@ ContinuedFraction := function( a, b )
         x := y;
         y := r;
     od;
+
+    if (-1)^(Length(Q)) <> d then
+        if Last(Q) = 1 then 
+            Remove( Q );
+            Q[Length(Q)] := Q[Length(Q)] + 1;
+        else
+            Q[Length(Q)] := Q[Length(Q)] - 1;
+            Add( Q, 1 );
+        fi;
+    fi;
 
     return Q;
 
@@ -283,7 +301,7 @@ MinusContinuedFraction := function( a, b )
 
 end;
 
-IsCyclicalyPermuted := function( c1, c2 )
+IsCyclicallyPermuted := function( c1, c2 )
     local n, p, perm, i;
 
     if Length( c1 ) <> Length( c2 ) then
@@ -309,9 +327,9 @@ ConjugacyStandardHyperbolicMatrix := function( A, B )
 
     local c1, c2, p, pos, P, i;
 
-    c1 := ContinuedFraction( A[1][1], A[2][1] );
-    c2 := ContinuedFraction( B[1][1], B[2][1] );
-    p  := IsCyclicalyPermuted( c1, c2 );
+    c1 := ContinuedFractionMatrix( A );
+    c2 := ContinuedFractionMatrix( B );
+    p  := IsCyclicallyPermuted( c1, c2 );
 
     if IsBool( p ) then
         return p;
@@ -1076,8 +1094,13 @@ TrivialWordsSL2Z := function( gens )
     S := List( S, s -> AssocWordByLetterRep( FamilyObj( One(F) ), s ) );
     # We compute U = < <gens> \cap G' >
     U := NielsenReducedSetBacktrackIdentity( S )[3]; 
-
+    
     I := [];
+
+    if IsEmpty(U) then
+        return w;
+    fi;
+
     for i in [1..Length(U)] do
         v := [];
         for j in [1..Length(U[i])] do

@@ -591,3 +591,22 @@ CentralizerAutomorphismOfF2InSA := function( a )
 
 	return cent;
 end;
+
+RandomAutomorphismOfF2 := function( F, length )
+	local gens, len, aut;
+
+	gens := ["s","d",-3,-2,-1,1,2,3];
+	len  := 0;
+	aut  := AutomorphismOfF2( F, [] );
+	
+	while len < length do
+		aut := aut * AutomorphismOfF2( F, [ RandomList( gens ) ] );
+		len := Length( WordOfAutomorphismOfF2( aut ) );
+	od;
+
+	if len > length then
+		aut := AutomorphismOfF2( F, WordOfAutomorphismOfF2( aut ){ [1..length] } );
+	fi;
+		
+	return aut;
+end;

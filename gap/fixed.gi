@@ -9,6 +9,10 @@ FixedSubgroupSA2 := function( aut )
     gens := List( cent, MatrixRepresentationOfAutomorphismOfF2 );
     word := TrivialWordsSL2Z( gens );
     fix  := [];
+
+    if word = [] then
+        return fix;
+    fi;
     
     for i in [1..Length(word)] do
         t := ProductAutomorphismsOfF2ByWord( cent, word[i] );
@@ -22,7 +26,7 @@ FixedSubgroupSA2 := function( aut )
 end;
 
 InstallGlobalFunction( FixedSubgroupAutomorphismOfF2, function( aut )
-    local fix2, s2, s4, s4y, d;
+    local fix2, s2, s4, s4y, c;
 
     if IsSpecialAutomorphismOfF2( aut ) then
         return FixedSubgroupSA2( aut );
@@ -51,15 +55,12 @@ InstallGlobalFunction( FixedSubgroupAutomorphismOfF2, function( aut )
             return [];
         fi;
     else
-        s2  := AutomorphismOfF2( aut!.freeGroup, ["s"] );
-        s4  := AutomorphismOfF2( aut!.freeGroup, ["s",1,2,3] );
-        s4y := AutomorphismOfF2( aut!.freeGroup, ["s",1,2,3,-1,3] );
+        c := ConjugacyClassFiniteAutomorphismOfF2( aut );
 
-        if AreConjugateAutomorphismsOfF2( aut, s2 ) or AreConjugateAutomorphismsOfF2( aut, s4y ) then
+        if c.id = 1 or c.id = 4 then
             return [];
         else
-            d := AreConjugateAutomorphismsOfF2( aut, s4 );
-            return [ ImageByAutomorphismOfF2( d^-1, aut!.freeGroup.1 ) ];
+            return [ ImageByAutomorphismOfF2( c.conj^-1, aut!.freeGroup.1 ) ];
         fi;
     fi;
 end );       

@@ -30,7 +30,7 @@ InstallGlobalFunction( "CentralizerAutomorphismOfF2", function( aut )
     if IsSpecialAutomorphismOfF2( aut ) then
         C     := CentralizerAutomorphismOfF2InSA( aut );
         sigma := AutomorphismOfF2( aut!.freeGroup, ["s"] );
-        c     := AreConjugateAutomorphismsOfF2( aut, aut^sigma);
+        c     := ConjugacySA2( aut, aut^sigma);
         if not IsBool(c) then
             Add( C, sigma*c );
         fi;
@@ -79,24 +79,16 @@ InstallGlobalFunction( "CentralizerAutomorphismOfF2", function( aut )
         return C;
     else
         s2    := AutomorphismOfF2( aut!.freeGroup, [ 1, 2, 3, 1, 2, 3 ] );
-        sigma := AutomorphismOfF2( aut!.freeGroup, ["s"] );
-        c     := AreConjugateAutomorphismsOfF2( sigma, aut );
-        if not IsBool(c) then
-            C := [ aut, s2^c ];
-        fi;
+        c     := ConjugacyClassFiniteAutomorphismOfF2( aut );
 
-        sigma := AutomorphismOfF2( aut!.freeGroup, [ "s", 1, 2, 3 ] );
-        c     := AreConjugateAutomorphismsOfF2( sigma, aut );
-        if not IsBool(c) then
+        if c.id = 1 then
+            C := [ aut, s2^(c.conj^-1) ];
+        elif c.id = 3 then
             px := AutomorphismOfF2( aut!.freeGroup, [ "d", 2, 3, 2, 2, 3, 2 ] );
-            C := [ aut, s2^c, px^c ];
-        fi;
-
-        sigma := AutomorphismOfF2( aut!.freeGroup, [ "s", 1, 2, 3, -1, 3 ] );
-        py    := AutomorphismOfF2( aut!.freeGroup, [-1,3] );
-        c     := AreConjugateAutomorphismsOfF2( sigma, aut );
-        if not IsBool(c) then
-            C := [ aut, (s2*py)^c ];
+            C := [ aut, s2^(c.conj^-1), px^(c.conj^-1) ];
+        else
+            py := AutomorphismOfF2( aut!.freeGroup, [ "d", 1, 3, 1, 1, 3, 1 ] );
+            C := [ aut, s2^(c.conj^-1), py^(c.conj^-1) ];
         fi;
     fi;
 
