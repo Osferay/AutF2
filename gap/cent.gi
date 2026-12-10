@@ -32,7 +32,7 @@ InstallGlobalFunction( "CentralizerAutomorphismOfF2", function( aut )
         sigma := AutomorphismOfF2( aut!.freeGroup, ["s"] );
         c     := ConjugacySA2( aut, aut^sigma);
         if not IsBool(c) then
-            Add( C, sigma*c );
+            Add( C, sigma*c^-1 );
         fi;
     
     elif Order( aut ) = infinity then
