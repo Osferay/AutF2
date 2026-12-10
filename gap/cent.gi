@@ -87,8 +87,8 @@ InstallGlobalFunction( "CentralizerAutomorphismOfF2", function( aut )
             px := AutomorphismOfF2( aut!.freeGroup, [ "d", 2, 3, 2, 2, 3, 2 ] );
             C := [ aut, s2^(c.conj^-1), px^(c.conj^-1) ];
         else
-            py := AutomorphismOfF2( aut!.freeGroup, [ "d", 1, 3, 1, 1, 3, 1 ] );
-            C := [ aut, s2^(c.conj^-1), py^(c.conj^-1) ];
+            py := ConjugacyAutomorphismOfF2( aut!.freeGroup, aut!.freeGroup.2 );
+            C := [ aut, (s2*py)^(c.conj^-1) ];
         fi;
     fi;
 
