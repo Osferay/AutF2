@@ -1,11 +1,11 @@
-FixedSubgroupSA2 := function( aut )
+FixedSubgroupSpecialAutomorphismOfF2 := function( aut )
     local cent, gens, word, fix, i, j, t;
 
     if not IsSpecialAutomorphismOfF2( aut ) then
         Error( "input has to be a special automorphism." );
     fi;
 
-    cent := CentralizerAutomorphismOfF2InSA( aut );
+    cent := CentralizerSpecialAutomorphismOfF2( aut );
     gens := List( cent, MatrixRepresentationOfAutomorphismOfF2 );
     word := TrivialWordsSL2Z( gens );
     fix  := [];
@@ -19,7 +19,7 @@ FixedSubgroupSA2 := function( aut )
         Add( fix, t );
 	od;
     
-    fix := List( fix, ConjugacyElementConjugacyAutomorphismOfF2 );
+    fix := List( fix, ConjugacyElementInnerAutomorphismOfF2 );
     fix := NielsenReducedSet( fix );
 
     return fix;
@@ -29,11 +29,11 @@ InstallGlobalFunction( FixedSubgroupAutomorphismOfF2, function( aut )
     local fix2, s2, s4, s4y, c;
 
     if IsSpecialAutomorphismOfF2( aut ) then
-        return FixedSubgroupSA2( aut );
+        return FixedSubgroupSpecialAutomorphismOfF2( aut );
     fi;
 
     if Order( aut ) = infinity then
-        fix2 := FixedSubgroupSA2( aut^2 );
+        fix2 := FixedSubgroupSpecialAutomorphismOfF2( aut^2 );
 
         if Length( fix2 ) = 2 then
             if ImageByAutomorphismOfF2( aut, fix2[1] ) = fix2[1] then

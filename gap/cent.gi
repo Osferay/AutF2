@@ -5,16 +5,16 @@ SolveInnerConjugacyAutF2 := function( a, b )
     Id := AutomorphismOfF2( a!.freeGroup, [ ] );
 
     v  := a^-1*(a^b);
-    a1 := ReduceToQuestion2( a, v, Id );
+    a1 := AutF2_ReduceToQuestion2( a, v, Id );
 
     if not IsBool( a1 ) then
 		f  := a1[3];
 		z0 := a1[2];
 						
-		h0 := SolveQuestion2( a, z0 );
+		h0 := AutF2_SolveQuestion2( a, z0 );
 
 		if not IsBool(h0) then
-			h0 := ConjugacyAutomorphismOfF2( a!.freeGroup, h0 );
+			h0 := InnerAutomorphismOfF2( a!.freeGroup, h0 );
 			return b*(h0*f)^-1;
 		fi;
 	fi;
@@ -23,14 +23,13 @@ SolveInnerConjugacyAutF2 := function( a, b )
 end;
 
 
-
 InstallGlobalFunction( "CentralizerAutomorphismOfF2", function( aut )
     local C, sigma, c, s2, px, py, A, CA, b, D, e, Fix, tmp;
 
     if IsSpecialAutomorphismOfF2( aut ) then
-        C     := CentralizerAutomorphismOfF2InSA( aut );
+        C     := CentralizerSpecialAutomorphismOfF2( aut );
         sigma := AutomorphismOfF2( aut!.freeGroup, ["s"] );
-        c     := ConjugacySA2( aut, aut^sigma);
+        c     := ConjugacySpecialAutomorphismOfF2( aut, aut^sigma);
         if not IsBool(c) then
             Add( C, sigma*c );
         fi;
@@ -73,7 +72,7 @@ InstallGlobalFunction( "CentralizerAutomorphismOfF2", function( aut )
 
         Fix := FixedSubgroupAutomorphismOfF2( aut );
         if not IsEmpty( Fix ) then
-            Add( C, ConjugacyAutomorphismOfF2( aut!.freeGroup, Fix[1] ) );
+            Add( C, InnerAutomorphismOfF2( aut!.freeGroup, Fix[1] ) );
         fi;
 
         return C;

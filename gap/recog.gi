@@ -1,69 +1,69 @@
 WhiteheadAutomorphismsOfF2 := function( F )
-    local gens, type1, type2, typec, sigma1, sigma2;
+    local gens, igens, type1, type2, typec, sigma1, sigma2;
 
-    gens    := [];
-    gens[1] := AutomorphismOfF2( F, [1] );
-    gens[2] := AutomorphismOfF2( F, [2] );
-    gens[3] := AutomorphismOfF2( F, [3] );
-    gens[4] := AutomorphismOfF2( F, [-3, -2, -1, 2, 3] );
-    type2   := ShallowCopy( gens );
-    Add( type2, gens[1]^-1 );
-    Add( type2, gens[2]^-1 );
-    Add( type2, gens[3]^-1 );
-    Add( type2, gens[4]^-1 );
+	type2    := [];
+	gens     := GeneratorsOfGroupOfAutomorphismsOfF2( F );
+	igens    := InverseOfGeneratorsOfGroupOfAutomorphismsOfF2( F );
+    type2[1] := rec( map := ShallowCopy( gens[2] ), word := [1] );
+    type2[2] := rec( map := ShallowCopy( gens[3] ), word := [2] );
+    type2[3] := rec( map := ShallowCopy( gens[4] ), word := [3] );
+    type2[4] := rec( map := (gens[2]^-1)^(gens[3]*gens[4]), word := [-3,-2,-1,2,3] );
+    type2[5] := rec( map := ShallowCopy( igens[1] ), word := [-1] );
+    type2[6] := rec( map := ShallowCopy( igens[2] ), word := [-2] );
+    type2[7] := rec( map := ShallowCopy( igens[3] ), word := [-3] );
+    type2[8] := rec( map := (gens[2])^(gens[3]*gens[4]), word := [-3,-2,1,2,3] );
 
     type1   := [];
-    sigma2  := AutomorphismOfF2( F, ["s"] );
-    sigma1  := gens[1]*gens[2]*gens[3];
-    Add( type1, sigma1 );
-    Add( type1, sigma1^2 );
-    Add( type1, sigma1^3 );
-    Add( type1, sigma2 );
-    Add( type1, sigma1*sigma2 );
-    Add( type1, sigma1^2*sigma2 );
-    Add( type1, sigma1^3*sigma2 );
+    sigma2  := ShallowCopy( gens[1] );
+    sigma1  := gens[2]*gens[3]*gens[4];
+    Add( type1, rec( map := sigma1, word := [1,2,3] ) );
+    Add( type1, rec( map := sigma1^2, word := [1,2,1,3,2,3] ) );
+    Add( type1, rec( map := sigma1^3, word := [ "d", 2, 3, 2 ] ) );
+    Add( type1, rec( map := sigma2, word := ["s"] ) );
+    Add( type1, rec( map := sigma1*sigma2, word := [ "s", "d", 2, 3, 2 ] ) );
+    Add( type1, rec( map := sigma1^2*sigma2, word := [ "s", 1, 2, 1, 3, 2, 3 ] ) );
+    Add( type1, rec( map := sigma1^3*sigma2, word := [ "s", 1, 2, 3 ] ) );
 
 	typec   := [];
-	Add( typec, gens[1]^-1*gens[3] );
-	Add( typec, gens[2]*gens[4] );
-	Add( typec, (gens[1]^-1*gens[3])^-1 );
-	Add( typec, (gens[2]*gens[4])^-1 );
+	Add( typec, rec( map := ConjugatorAutomorphism( F, F.2 ), word := [ "d", 1, 2, 1, 3, 2, 3 ] ) );
+	Add( typec, rec( map := ConjugatorAutomorphism( F, F.1 ), word := [ "d", 2, 3, 2, 2, 3, 2 ] ) );
+	Add( typec, rec( map := ConjugatorAutomorphism( F, F.2^-1 ), word := [ "d", 2, 1, 3, 2, 1, 1 ] ) );
+	Add( typec, rec( map := ConjugatorAutomorphism( F, F.1^-1 ), word := [ "d", 3, 2, 1, 1, 2, 3 ] ) );
 
     return rec( type1 := type1, type2 := type2, typec := typec, all := Concatenation( type1, type2, typec ) );
 
 end;
 
-WhiteheadLengthReduction := function( W, w )
-
-    local i, img;
-
-    for i in [1..Length(W)] do
-        img := ImageByAutomorphismOfF2( W[i], w );
-        if Length( img ) < Length(w) then
-            return rec( aut := W[i], img := img );
-        fi;
-    od;
-
-    return false;
-
-end;
-
 WhiteheadReductionAlgorithm := function( F, w )
+    local WhiteheadLengthReduction, W, u, aut, word;
 
-    local W, u, aut;
+	WhiteheadLengthReduction := function( W, w )
+		local i, img;
 
-    W   := WhiteheadAutomorphismsOfF2( F ).type2;
-    u   := ShallowCopy( w );
-    aut := AutomorphismOfF2( F, [] );
-    u   := WhiteheadLengthReduction( W, u );
+		for i in [1..Length(W)] do
+			img := ImageElm( W[i].map, w );
+			if Length( img ) < Length(w) then
+				return rec( aut := W[i], img := img, );
+			fi;
+		od;
+
+		return false;
+	end;
+
+    W    := WhiteheadAutomorphismsOfF2( F ).type2;
+    u    := ShallowCopy( w );
+	word := [];
+    aut  := IdentityMapping( F );
+    u    := WhiteheadLengthReduction( W, u );
 
     while not IsBool(u) do
-        aut := aut * u.aut;
-        u   := u.img;
-        u   := WhiteheadLengthReduction( W, u );
+		word :=Concatenation( word, u.aut.word );
+        aut  := aut * u.aut.map;
+        u    := u.img;
+        u    := WhiteheadLengthReduction( W, u );
     od;
 
-    return rec( aut := aut, min := ImageByAutomorphismOfF2( aut, w ) );
+    return rec( aut := aut, min := ImageElm( aut, w ), word := word );
 
 end;
 
@@ -71,10 +71,10 @@ InstallMethod( AreAutomorphicEquivalent,
 	"For a free group and two elements",
 	[ IsFreeGroup, IsAssocWordWithInverse, IsAssocWordWithInverse ],
 	function( F, u, v )
-		local red1, red2, W, ae, conj, w;
+		local red1, red2, W, ae, conj, w, word;
 
 		if u = v then
-			return AutomorphismOfF2( F, [] );
+			return rec( map := IdentityMapping( F ), word := [] );
 		fi;
 
 		if IsCyclicallyReducedWord( u ) and IsCyclicallyReducedWord(v) then
@@ -85,8 +85,10 @@ InstallMethod( AreAutomorphicEquivalent,
 				W := WhiteheadAutomorphismsOfF2( F ).type1;
 
 				for w in W do
-					if ImageByAutomorphismOfF2( w, red1.min ) = red2.min then
-						return red1.aut*w*red2.aut^-1;
+					if ImageElm( w.map, red1.min ) = red2.min then
+						word := LeftCanonicalFormWordOfAutomorphismOfF2( Concatenation( red1.word, w.word ) );
+						word := LeftCanonicalFormWordOfAutomorphismOfF2( Concatenation( word, InverseWordOfAutomorphismOfF2( red2.word ) ) );
+						return rec( map := red1.aut*w.map*red2.aut^-1, word := word );
 					fi;
 				od;
 
@@ -105,55 +107,63 @@ InstallMethod( AreAutomorphicEquivalent,
 				return false;
 			fi;
 
-			conj := RepresentativeAction( F, ImageByAutomorphismOfF2( ae, u ), v );
+			conj := RepresentativeAction( F, ImageElm( ae.map, u ), v );
 			if IsBool( conj ) then
 				return false;
 			fi;
 
-			conj := ConjugacyAutomorphismOfF2( F, conj );
-			return ae*conj;
+			conj := ConjugatorAutomorphism( F, conj );
+			word := LeftCanonicalFormWordOfAutomorphismOfF2( Concatenation( ae.word, WordOfAutomorphismInnerAutomorphismOfF2( conj ) ) );
+			return rec( map := ae.map*conj, word := word );
 		fi;
 end );
 
-InstallMethod( AutomorphismOfF2ByImages,
+InstallMethod( LeftCanonicalFormOfAutomorphismOfF2,
     "for a free group and two elements",
-    [ IsFreeGroup, IsAssocWordWithInverse, IsAssocWordWithInverse ],
-	function( F, u, v )
-
-		local	endo, reduce, gens, ae, W, r;
-
-		endo := EndomorphismOfF2( F, u, v );
-		if not IsSurjectiveEndomorphismOfF2( endo ) then
-			return false;
-		fi;
+    [ IsAutomorphismOfF2 ],
+	function( aut )
+		local reduce, word, gens, imgs, ae, W, r, F;
 
 		reduce := function( W, aut, w )
 			local	a, img;
 
-			img := ImageByAutomorphismOfF2( aut, w );
+			img := ImageElm( aut, w );
 			for a in W{[2..Length(W)]} do 
-				if Length( ImageByAutomorphismOfF2( a, img ) ) < Length( img ) then
+				if Length( ImageElm( a.map, img ) ) < Length( img ) then
 					return a;
 				fi;
 			od;
 			return false;
 		end;
 
-		gens := GeneratorsOfGroup( F );
-		ae := AreAutomorphicEquivalent( F, gens[1], u );
+		if IsInnerAutomorphismOfF2( aut ) then
+			word := WordOfAutomorphismInnerAutomorphismOfF2( aut );
+			return LeftCanonicalFormWordOfAutomorphismOfF2( word );
+		fi;
 
-		ae := Inverse( ae );
-		W := WhiteheadAutomorphismsOfF2( F ).all{[7,9,11,13,15,17,19]};
-		r := AutomorphismOfF2( F, [] );
+		F    := aut!.source;
+		gens := GeneratorsOfGroup( F );
+		imgs := ImageOfBasisByAutomorphismOfF2( aut );
+		ae   := AreAutomorphicEquivalent( F, gens[1], imgs[1] );
+		word := ae.word;
+
+
+		ae   := Inverse( ae.map );
+		word := InverseWordOfAutomorphismOfF2( word );
+		W    := WhiteheadAutomorphismsOfF2( F ).all{[7,9,11,13,15,17,19]};
+		r    := rec( map := IdentityMapping( aut!.source), word := [] );
 		
 		while not IsBool( r ) do
-			ae := ae*r;
-			if ImageByAutomorphismOfF2( ae, v ) = gens[2] then
-				return Inverse( ae );
-			elif ImageByAutomorphismOfF2( ae, v ) = gens[2]^-1 then
-				return Inverse( ae*W[1] );
+			ae   := ae*r.map;
+			word := LeftCanonicalFormWordOfAutomorphismOfF2( Concatenation( word, r.word ) );
+
+			if ImageElm( ae, imgs[2] ) = gens[2] then
+				return InverseWordOfAutomorphismOfF2( word );
+			elif ImageElm( ae, imgs[2] ) = gens[2]^-1 then
+				word := LeftCanonicalFormWordOfAutomorphismOfF2( Concatenation( word, W[1].word ) );
+				return InverseWordOfAutomorphismOfF2( word );
 			fi;
-			r := reduce( W, ae, v );
+			r := reduce( W, ae, imgs[2] );
 		od;
 
 end );
@@ -163,26 +173,30 @@ InstallMethod( AutomorphismOfF2ByMatrix,
     [ IsFreeGroup, IsList ],
     function( F, M )
 
-		local w, aut, t, s, v;
+		local w, word, t, s, v, i;
 
-		w   := WordGL2ZinSU( M );
-		aut := AutomorphismOfF2( F, [] );
-		t   := AutomorphismOfF2( F, ["d", 1, 2, 3, 2, 1, 1, 2, 3] );
-		s   := AutomorphismOfF2( F, [1, 2, 3] );
+		w    := WordGL2ZinSU( M );
+		word := [];
+		t    := ["d", 1, 2, 3, 2, 1, 1, 2, 3];
+		s    := [1, 2, 3];
 
 		if w.e = 1 then
-			aut := AutomorphismOfF2( F, ["s"] );
+			word := ["s"];
 		fi;
 
-		aut := aut*s^(w.s);
+		for i in [1..(w.s)] do
+			word := LeftCanonicalFormWordOfAutomorphismOfF2( Concatenation( word, s ) );
+		od;
 
 		for v in w.w do
 			if v = 1 then 
-        		aut := aut*s;
+        		word := LeftCanonicalFormWordOfAutomorphismOfF2( Concatenation( word, s ) );
 			else
-				aut := aut*t;
+				word := LeftCanonicalFormWordOfAutomorphismOfF2( Concatenation( word, t ) );
 			fi;
     	od;
 		
-		return aut;
+		word := LeftCanonicalFormWordOfAutomorphismOfF2( word );
+
+		return AutomorphismOfF2ByLCF( F, word );
 end );

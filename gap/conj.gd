@@ -9,4 +9,4 @@
 #! Returns a conjugating element if the automorphisms $a$ and $b$ are conjugate.
 #! Otherwise, it returns <C>false</C>.
 #! @Arguments a,b
-DeclareGlobalFunction( "AreConjugateAutomorphismsOfF2" );
+DeclareGlobalFunction( "ConjugacyAutomorphismOfF2" );

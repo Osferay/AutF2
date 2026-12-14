@@ -56,21 +56,17 @@ DeclareCategory( "IsAutomorphismOfF2", IsObject);
 DeclareCategoryCollections( "IsAutomorphismOfF2" );
 DeclareRepresentation( "RepAutomorphismOfF2", 
                         IsAttributeStoringRep, 
-                        ["freeGroup", "lcf"] );
+                        ["map", "source", "imgs"] );
 DeclareAttribute( "AutomorphismOfF2Family", IsFamily );
 
 #! @Description
 #! Constructor of the automorphism object given a word of automorphisms. 
 #! @Arguments F, list
-DeclareOperation("AutomorphismOfF2", [ IsFreeGroup, IsList ] );
-#! @Description
-#! Returns the left canonical form of the given automorphism.
-#! @Arguments aut
-DeclareAttribute( "WordOfAutomorphismOfF2", IsAutomorphismOfF2 );
+DeclareOperation("AutomorphismOfF2", [ IsEndomorphismOfF2 ] );
 #! @Description
 #! Returns the images of the generators of $F_2$ under  the given automorphism.
 #! @Arguments aut
-DeclareAttribute( "ImagesAutomorphismOfF2", IsAutomorphismOfF2 );
+DeclareAttribute( "ImageOfBasisByAutomorphismOfF2", IsAutomorphismOfF2 );
 #! @Description
 #! Returns the image of the given word under the given automorphism.
 #! @Arguments aut, w
@@ -83,16 +79,18 @@ DeclareProperty( "IsIdentityAutomorphismOfF2", IsAutomorphismOfF2 );
 #! @Arguments aut
 DeclareAttribute( "MatrixRepresentationOfAutomorphismOfF2", IsAutomorphismOfF2);
 #! @Description
+#! Returns whether an automorphism is a special automorphism
 #! @Arguments aut
 DeclareProperty( "IsSpecialAutomorphismOfF2", IsAutomorphismOfF2 );
 #! @Description
+#! Returns whether an automorphism is an inner automorphism.
 #! @Arguments aut
-DeclareProperty( "IsConjugacyAutomorphismOfF2", IsAutomorphismOfF2 );
+DeclareProperty( "IsInnerAutomorphismOfF2", IsAutomorphismOfF2 );
 #! @Description
-#! Getter of the element that determines a conjugacy automorphism.
+#! Getter of the element that determines an inner automorphism.
 #! @Arguments aut
-DeclareAttribute( "ConjugacyElementConjugacyAutomorphismOfF2", IsAutomorphismOfF2 );
+DeclareAttribute( "ConjugacyElementInnerAutomorphismOfF2", IsAutomorphismOfF2 );
 #! @Description
-#! Returns the automorphism determinated by conjugacy of the given word in $F_2$
+#! Returns the inner automorphism determinated by conjugacy of the given word in $F_2$
 #! @Arguments F, w
-DeclareOperation( "ConjugacyAutomorphismOfF2", [ IsFreeGroup, IsAssocWordWithInverse ] );
+DeclareOperation( "InnerAutomorphismOfF2", [ IsFreeGroup, IsAssocWordWithInverse ] );

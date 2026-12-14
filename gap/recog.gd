@@ -12,7 +12,7 @@ DeclareOperation( "AreAutomorphicEquivalent", [ IsFreeGroup, IsAssocWordWithInve
 #! Returns an automorphism such that the images of the basis elements are the given words $u$ and $v$.
 #! If the automorphism does not exist, it returns <C>false</C>.
 #! @Arguments F, u, v
-DeclareOperation( "AutomorphismOfF2ByImages", [ IsFreeGroup, IsAssocWordWithInverse, IsAssocWordWithInverse ] );
+DeclareOperation( "LeftCanonicalFormOfAutomorphismOfF2", [ IsAutomorphismOfF2 ] );
 #! @Description
 #! Returns an automorphism whose image in $\mathrm{GL}_2(\mathbb{Z})$ is the given matrix.
 #! @Arguments F, M
