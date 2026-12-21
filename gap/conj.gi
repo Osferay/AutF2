@@ -430,7 +430,7 @@ InstallGlobalFunction( ConjugacyAutomorphismOfF2, function( a, b )
 			c := ConjugacySpecialAutomorphismOfF2( a, b^s );
 			
 			if not IsBool( c ) then
-				return c;
+				return c*s;
 			else
 				return false;
 			fi;
@@ -443,7 +443,7 @@ InstallGlobalFunction( ConjugacyAutomorphismOfF2, function( a, b )
 		if conj1.rep <> conj2.rep then
 			return false;
 		else
-			return conj2.conj*conj1.conj^-1;
+			return conj1.conj*conj2.conj^-1;
 		fi;
 
 	fi;
