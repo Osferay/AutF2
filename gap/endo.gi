@@ -15,9 +15,6 @@ InstallMethod(EndomorphismOfF2Family,
 );
 
 
-#! @Description
-#! Constructor of the endomorphism object given an group homomorphism with source and range the free group of rank 2. 
-#! @Arguments map
 InstallMethod( EndomorphismOfF2, 
     "for a transformation",
     [ IsGroupHomomorphism ],
@@ -36,9 +33,6 @@ InstallMethod( EndomorphismOfF2,
     end  
 );
 
-#! @Description
-#! Constructor of the endomorphism object given an group homomorphism with source and range the free group of rank 2. 
-#! @Arguments F, imgs
 InstallOtherMethod( EndomorphismOfF2, 
     "for a free group and the images of the basis elements of an endomorphism", 
     [ IsFreeGroup, IsList ], 
@@ -145,10 +139,3 @@ InstallMethod( ImageOfEndomorphismOfF2,
         fi;
 
 end);
-
-#! @BeginExample
-S5 := SymmetricGroup(5);
-#! Sym( [ 1 .. 5 ] )
-Order(S5);
-#! 120
-#! @EndExample
