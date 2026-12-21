@@ -9,9 +9,10 @@ DeclareOperation( "AreAutomorphicEquivalent", [ IsFreeGroup, IsAssocWordWithInve
 #! @Section Automorphisms
 
 #! @Description
-#! Returns an automorphism such that the images of the basis elements are the given words $u$ and $v$.
-#! If the automorphism does not exist, it returns <C>false</C>.
-#! @Arguments F, u, v
+#! Returns the left canonical form of <A>aut</A> as a list, in which
+#! <C>1</C>, <C>2</C>, <C>3</C> stand for $\phi_1$, $\phi_2$, $\phi_3$,
+#! <C>"s"</C> for $\sigma$ and <C>"d"</C> for $\Delta$.
+#! @Arguments aut
 DeclareOperation( "LeftCanonicalFormOfAutomorphismOfF2", [ IsAutomorphismOfF2 ] );
 #! @Description
 #! Returns an automorphism whose image in $\mathrm{GL}_2(\mathbb{Z})$ is the given matrix.
